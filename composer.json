@@ -1,0 +1,11 @@
+{
+    "name": "logant/reportes",
+    "description": "Plataforma de Reportes de Logistica Antartica — manifest de dependencias para que el build (Railpack/Railway) instale las extensiones de PHP que el codigo necesita.",
+    "require": {
+        "php": ">=8.1",
+        "ext-mysqli": "*",
+        "ext-mbstring": "*",
+        "ext-curl": "*",
+        "ext-json": "*"
+    }
+}
