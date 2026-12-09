@@ -1,0 +1,20 @@
+# Plataforma de Reportes — protección (Apache / Plesk).
+# En IIS, lo mismo lo hace web.config.
+
+Options -Indexes
+
+# Archivos que solo se incluyen desde otras páginas: nunca por URL.
+<FilesMatch "^(db_connection|sap_service_layer|funciones|header|sidebar|footer|ms365_config|config_privada)\.php$">
+    Require all denied
+</FilesMatch>
+
+# Caché de sesión de SAP, SQL, logs y markdown.
+<FilesMatch "\.(json|sql|log|md|ini|txt|csv|bak|old|zip|env)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "same-origin"
+</IfModule>

@@ -1,0 +1,47 @@
+Reportes · Ingreso con Microsoft 365
+====================================
+
+ARCHIVOS
+  login.html                 (modificado: botón "Ingresar con Microsoft")
+  ms_rep_login.php           (nuevo)
+  ms_rep_callback.php        (nuevo)
+  ms365_config.php           (nuevo: falta pegar el secreto EN EL SERVIDOR)
+  web.config / .htaccess     (modificados: ms365_config.php no se puede abrir por URL)
+  sql/001_usuarios_ms.sql    (nuevo: columna usuarios.ms_oid)
+
+No se tocan: funciones.php, login_handler.php, login_estado.php ni el resto del sistema.
+Usuario y contraseña siguen igual.
+
+CÓMO SE COMPORTA
+  - Misma sesión que el login normal (RPTSESSID, $_SESSION['usuario']): rol y permisos por reporte no cambian.
+  - Los errores salen en el mismo cartel rojo del login (vía login_estado.php).
+  - Si el usuario venía de un reporte (login.html?volver=...), vuelve a ese reporte.
+  - Usuario inhabilitado → no entra.
+  - Si estaba bloqueado por intentos fallidos de contraseña, con Microsoft entra y se limpia el bloqueo.
+  - Usuario nuevo o con contraseña reseteada (contraseña temporal pendiente): con Microsoft entra
+    directo y la contraseña temporal queda anulada. Si después quiere usar usuario y contraseña,
+    un administrador se la resetea.
+
+PASOS (primero en TEST, después en PRODUCCIÓN)
+  1. Correr sql/001_usuarios_ms.sql en phpMyAdmin (base de Reportes).
+  2. Subir login.html, ms_rep_login.php, ms_rep_callback.php, ms365_config.php, web.config y .htaccess.
+  3. En el servidor, abrir ms365_config.php de Reportes y reemplazar PEGAR-AQUI-EL-SECRETO
+     por el mismo valor de 'client_secret' de SIVA / SIOC / IndumGest.
+  4. Entra → Registros de aplicaciones → SIVA Planilla Choferes → URI de redirección → Editar
+     → AGREGAR (sin borrar las que ya hay):
+        https://reportes.test.logisticaantartica.com/ms_rep_callback.php
+        https://reportes.logisticaantartica.com/ms_rep_callback.php
+     Antes de guardar, verificar que se vean las 10 direcciones.
+  5. Probar: login.html → "Ingresar con Microsoft".
+
+CONTROL PREVIO
+  Usuarios activos sin correo de la empresa (no van a poder usar Microsoft):
+  SELECT id, usuario, nombre, email FROM usuarios
+   WHERE activo = 1 AND (email IS NULL OR email NOT LIKE '%@logisticaantartica.com');
+
+  Correos repetidos:
+  SELECT LOWER(TRIM(email)) AS email, COUNT(*) AS cant, GROUP_CONCAT(usuario) AS usuarios
+    FROM usuarios WHERE email IS NOT NULL AND email <> ''
+   GROUP BY LOWER(TRIM(email)) HAVING COUNT(*) > 1;
+
+  Si un usuario cambia de cuenta de Microsoft:  UPDATE usuarios SET ms_oid = NULL WHERE id = X;

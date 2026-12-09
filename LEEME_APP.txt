@@ -1,0 +1,32 @@
+Reportes Logant — App instalable (PWA)
+======================================
+
+ARCHIVOS NUEVOS (copiar en la raíz del sitio, junto a index.php)
+  manifest_reportes.php   Manifiesto de la app. Va en PHP (no .json) porque web.config y .htaccess
+                          bloquean los .json del sitio (caché de sesión de SAP); ese bloqueo NO se toca.
+  sw_reportes.js          Service worker. Las pantallas PHP siempre van a la red (no guarda datos de SAP).
+  reportes_pwa.js         Registra el service worker y maneja la opción "Instalar app".
+  reportes_offline.html   Pantalla que aparece si se corta la conexión.
+  img/reportes/           Íconos (192, 512, maskable, apple-touch y favicon).
+
+ARCHIVOS MODIFICADOS (reemplazar)
+  header.php              + etiquetas PWA en <head> (aplica a todas las pantallas).
+  sidebar.php             + opción "Instalar app" al final del menú lateral.
+  login.html              + etiquetas PWA en <head>.
+
+No hace falta tocar web.config ni .htaccess.
+
+REQUISITO
+  El sitio tiene que abrirse por HTTPS (reportes.logisticaantartica.com).
+
+CÓMO SE INSTALA EN CADA PC (Chrome o Edge)
+  1. Entrar a Reportes e iniciar sesión.
+  2. Menú lateral → "Instalar app" (última opción).
+     Si el navegador permite la instalación directa, abre el cuadro de instalar.
+     Si no, muestra los pasos: Chrome ⋮ → Transmitir, guardar y compartir → Instalar página como app.
+  3. Confirmar. Queda el ícono en el escritorio y en el menú Inicio, y abre en su propia ventana.
+  La opción se oculta sola cuando Reportes ya está abierto como app instalada.
+
+ACTUALIZACIONES
+  Los cambios en los PHP se ven al instante. Si cambian los íconos, subir VERSION en sw_reportes.js
+  (reportes-v1 → reportes-v2).

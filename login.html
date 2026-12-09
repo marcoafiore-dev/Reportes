@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ingresar — Reportes · Logística Antártica S.A.</title>
+  <link rel="icon" href="img/logant.png">
+  <link href="assets/vendor/fonts/inter.css" rel="stylesheet">
+  <link href="assets/vendor/fontawesome6/css/all.min.css" rel="stylesheet" />
+  <script src="assets/vendor/sweetalert2/sweetalert2.all.min.js"></script>
+  <style>
+    :root {
+      --marca: #9b3d98; --marca-600: #742472; --marca-700: #5e1d5c; --marca-50: #f6eef6;
+      --serie-2: #0e7490;
+      --bg: #f5f6f8; --card: #fff; --borde: #e5e7eb; --texto: #111827; --texto-2: #4b5563; --muted: #8a93a0;
+      --side: #0f151c; --mal: #b91c1c; --mal-bg: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body { margin: 0; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--texto); background: var(--bg); -webkit-font-smoothing: antialiased; }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(420px, 1fr); }
+
+    /* ---------- Panel de marca (izquierda) ---------- */
+    .marca { position: relative; overflow: hidden; background: var(--side); color: #c9d2dc; padding: 44px 56px; display: flex; flex-direction: column; }
+    .marca::before { content: ""; position: absolute; inset: 0; background:
+        radial-gradient(50% 60% at 85% 15%, rgba(155,61,152,.22), transparent 70%),
+        radial-gradient(45% 55% at 10% 100%, rgba(14,116,144,.16), transparent 70%); pointer-events: none; }
+    .marca > * { position: relative; }
+    .logo-fila { display: flex; align-items: center; gap: 12px; }
+    .logo-fila img { height: 34px; }
+    .logo-fila .nom b { display: block; color: #fff; font-size: 15px; font-weight: 700; letter-spacing: -.01em; }
+    .logo-fila .nom span { font-size: 12px; color: #7d8896; }
+    .titular { margin: auto 0 0; max-width: 560px; padding-top: 48px; }
+    .titular .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #d8b4d6; }
+    .titular .eyebrow::before { content: ""; width: 18px; height: 2px; background: var(--marca); border-radius: 2px; }
+    .titular h1 { color: #fff; font-size: clamp(28px, 3vw, 40px); line-height: 1.12; font-weight: 700; letter-spacing: -.025em; margin: 14px 0 14px; }
+    .titular p { font-size: 15px; line-height: 1.6; color: #9aa6b3; margin: 0; }
+
+    /* Vista previa de un tablero (decorativa) */
+    .preview { margin: 36px 0 auto; max-width: 560px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 16px; }
+    .pv-top { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+    .pv-top i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.14); }
+    .pv-top span { margin-left: 8px; font-size: 11.5px; color: #7d8896; }
+    .pv-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(255,255,255,.08); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+    .pv-kpi { background: #131b24; padding: 10px 12px; }
+    .pv-kpi .l { font-size: 10.5px; color: #7d8896; }
+    .pv-kpi .v { height: 10px; border-radius: 3px; margin-top: 8px; background: rgba(255,255,255,.18); }
+    .pv-graf { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+    .pv-card { background: #131b24; border-radius: 8px; padding: 10px 12px; }
+    .pv-card .l { font-size: 10.5px; color: #7d8896; margin-bottom: 8px; }
+    .pv-hbar { display: grid; grid-template-columns: 60px 1fr; align-items: center; gap: 8px; margin: 6px 0; }
+    .pv-hbar em { height: 6px; border-radius: 3px; background: rgba(255,255,255,.12); }
+    .pv-hbar b { display: block; height: 8px; border-radius: 3px; }
+    .modulos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+    .modulos span { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: #c9d2dc; border: 1px solid rgba(255,255,255,.1); border-radius: 999px; padding: 6px 12px; background: rgba(255,255,255,.03); }
+    .modulos i { color: #d8b4d6; font-size: 12px; }
+    .pie-marca { margin-top: 28px; font-size: 12px; color: #5f6b78; }
+
+    /* ---------- Formulario (derecha) ---------- */
+    .acceso { display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+    .caja { width: 100%; max-width: 380px; }
+    .caja-logo { display: none; align-items: center; gap: 10px; margin-bottom: 28px; }
+    .caja-logo img { height: 30px; }
+    .caja-logo b { font-size: 15px; }
+    .caja h2 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; margin: 0 0 6px; }
+    .caja .sub { color: var(--texto-2); font-size: 14px; margin: 0 0 28px; }
+    .alerta { display: flex; gap: 10px; align-items: flex-start; background: var(--mal-bg); color: var(--mal); border: 1px solid #fecaca; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 18px; }
+    .alerta[hidden] { display: none; }
+    .campo { margin-bottom: 16px; }
+    .campo label { display: block; font-size: 13px; font-weight: 600; color: var(--texto-2); margin-bottom: 6px; }
+    .input { position: relative; }
+    .input > i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+    .input input { width: 100%; height: 44px; border: 1px solid var(--borde); border-radius: 8px; padding: 0 42px 0 38px; font: 15px 'Inter', sans-serif; color: var(--texto); background: #fff; transition: border-color .15s, box-shadow .15s; }
+    .input input:focus { outline: none; border-color: var(--marca); box-shadow: 0 0 0 4px var(--marca-50); }
+    .campo.invalido .input input { border-color: #f87171; }
+    .campo .err { display: none; font-size: 12px; color: var(--mal); margin-top: 5px; }
+    .campo.invalido .err { display: block; }
+    .ver { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
+    .ver:hover { background: var(--bg); color: var(--texto); }
+    .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 22px; font-size: 13px; }
+    .check { display: inline-flex; align-items: center; gap: 8px; color: var(--texto-2); cursor: pointer; user-select: none; white-space: nowrap; }
+    .check input { width: 16px; height: 16px; accent-color: var(--marca-600); margin: 0; }
+    .fila .ayuda { color: var(--muted); text-align: right; }
+    .boton { width: 100%; height: 46px; border: 0; border-radius: 8px; background: var(--marca-600); color: #fff; font: 600 15px 'Inter', sans-serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; transition: background .15s; }
+    .boton:hover { background: var(--marca-700); }
+    .boton:disabled { opacity: .7; cursor: default; }
+    .boton .btn-wait { display: none; align-items: center; gap: 10px; }
+    .boton.esperando .btn-text { display: none; }
+    .boton.esperando .btn-wait { display: inline-flex; }
+    .spin { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: gira .7s linear infinite; }
+    @keyframes gira { to { transform: rotate(360deg); } }
+    .boton-ms { width: 100%; height: 46px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; color: var(--texto); font: 600 15px 'Inter', sans-serif; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; transition: border-color .15s, box-shadow .15s; }
+    .boton-ms:hover { border-color: var(--marca); box-shadow: 0 0 0 4px var(--marca-50); color: var(--texto); }
+    .boton-ms.esperando { opacity: .7; pointer-events: none; }
+    .ms-hint { text-align: center; font-size: 12px; color: var(--muted); margin-top: 7px; }
+    .separador { display: flex; align-items: center; gap: 10px; margin: 18px 0 16px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+    .separador::before, .separador::after { content: ""; flex: 1; height: 1px; background: var(--borde); }
+    .seguro { display: flex; align-items: center; gap: 8px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--borde); font-size: 12.5px; color: var(--muted); }
+    .pie-caja { margin-top: 32px; font-size: 12px; color: var(--muted); }
+
+    /* ---------- Libro: la hoja del login se da vuelta y aparece el cambio de contraseña ---------- */
+    .libro { display: grid; perspective: 1800px; }
+    .pagina { grid-area: 1 / 1; background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 28px 28px 24px; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 12px 32px rgba(16,24,40,.06); }
+    .pagina.frente { z-index: 2; transform-origin: left center; transform-style: preserve-3d; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      transition: transform 1s cubic-bezier(.645,.045,.355,1), box-shadow 1s; position: relative; }
+    .pagina.frente::after { content: ""; position: absolute; inset: 0; border-radius: 14px; pointer-events: none; opacity: 0; transition: opacity 1s;
+      background: linear-gradient(90deg, rgba(16,24,40,.18), rgba(16,24,40,0) 60%); }
+    .pagina.dorso { z-index: 1; visibility: hidden; }
+    .libro.vuelta .pagina.frente { transform: rotateY(-178deg); box-shadow: -18px 8px 40px rgba(16,24,40,.18); pointer-events: none; }
+    .libro.vuelta .pagina.frente::after { opacity: 1; }
+    .libro.vuelta .pagina.dorso, .libro.girando .pagina.dorso { visibility: visible; }
+    .libro.sin-anim .pagina.frente, .libro.sin-anim .pagina.frente::after { transition: none; }
+    .pagina h2 { margin-top: 0; }
+    .quien { display: flex; align-items: center; gap: 10px; background: var(--marca-50); border-radius: 10px; padding: 10px 12px; margin-bottom: 18px; font-size: 13.5px; color: var(--texto-2); }
+    .quien .av { width: 32px; height: 32px; border-radius: 50%; background: var(--marca-600); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; flex: none; }
+    .quien b { color: var(--texto); display: block; }
+    .nota-clave { font-size: 12.5px; color: var(--muted); margin: -6px 0 18px; display: flex; gap: 8px; }
+    .ok-msg { display: flex; gap: 10px; align-items: flex-start; background: #ecfdf3; color: #067647; border: 1px solid #abefc6; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-bottom: 18px; }
+    .ok-msg[hidden] { display: none; }
+    .volver-link { display: block; width: 100%; margin-top: 12px; background: none; border: 0; color: var(--muted); font: 500 13px 'Inter', sans-serif; cursor: pointer; text-align: center; }
+    .volver-link:hover { color: var(--texto); }
+    @media (prefers-reduced-motion: reduce) { .pagina.frente, .pagina.frente::after { transition: none; } }
+
+    .shake { animation: shake .42s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes shake { 10%,90%{transform:translateX(-1px);} 20%,80%{transform:translateX(2px);} 30%,50%,70%{transform:translateX(-4px);} 40%,60%{transform:translateX(4px);} }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .marca { display: none; }
+      .caja-logo { display: flex; }
+      .acceso { align-items: flex-start; padding-top: 56px; }
+    }
+  </style>
+  <!-- PWA: app instalable (acceso directo en escritorio) -->
+  <link rel="manifest" href="manifest_reportes.php">
+  <meta name="theme-color" content="#9b3d98">
+  <link rel="apple-touch-icon" href="img/reportes/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Reportes">
+  <script src="reportes_pwa.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="marca" aria-hidden="true">
+      <div class="logo-fila">
+        <img src="img/logant.png" alt="" onerror="this.remove()">
+        <div class="nom"><b>Logística Antártica S.A.</b><span>Plataforma de Reportes</span></div>
+      </div>
+
+      <div class="titular">
+        <span class="eyebrow">Reporting · SAP Business One</span>
+        <h1>Los informes de SAP, listos para analizar.</h1>
+        <p>Contabilidad de costos y ventas con los mismos criterios de SAP, con filtros por período, comparación contra el período anterior, detalle con un clic y exportación a Excel y PDF.</p>
+      </div>
+
+      <div class="preview">
+        <div class="pv-top"><i></i><i></i><i></i><span>Informe de centro de costos</span></div>
+        <div class="pv-kpis">
+          <div class="pv-kpi"><div class="l">Ingresos</div><div class="v" style="width:70%"></div></div>
+          <div class="pv-kpi"><div class="l">Gastos</div><div class="v" style="width:55%"></div></div>
+          <div class="pv-kpi"><div class="l">Resultado</div><div class="v" style="width:40%;background:rgba(34,197,94,.45)"></div></div>
+        </div>
+        <div class="pv-graf">
+          <div class="pv-card">
+            <div class="l">Por unidad de negocio</div>
+            <div class="pv-hbar"><em></em><b style="width:92%;background:#742472"></b></div>
+            <div class="pv-hbar"><em></em><b style="width:74%;background:#9b3d98"></b></div>
+            <div class="pv-hbar"><em></em><b style="width:58%;background:#0e7490"></b></div>
+            <div class="pv-hbar"><em></em><b style="width:41%;background:#0e7490;opacity:.7"></b></div>
+            <div class="pv-hbar"><em></em><b style="width:27%;background:#64748b"></b></div>
+          </div>
+          <div class="pv-card">
+            <div class="l">Evolución mensual</div>
+            <svg viewBox="0 0 160 84" width="100%" height="84" preserveAspectRatio="none">
+              <defs><linearGradient id="ar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9b3d98" stop-opacity=".35"/><stop offset="1" stop-color="#9b3d98" stop-opacity="0"/></linearGradient></defs>
+              <path d="M0 64 L20 58 L40 61 L60 46 L80 50 L100 34 L120 38 L140 24 L160 20 L160 84 L0 84 Z" fill="url(#ar)"/>
+              <path d="M0 64 L20 58 L40 61 L60 46 L80 50 L100 34 L120 38 L140 24 L160 20" fill="none" stroke="#c084fc" stroke-width="2"/>
+              <path d="M0 74 L20 70 L40 72 L60 66 L80 64 L100 60 L120 62 L140 55 L160 52" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="3 3" opacity=".7"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="modulos">
+        <span><i class="fa-solid fa-sitemap"></i>Contabilidad de costos</span>
+        <span><i class="fa-solid fa-chart-line"></i>Análisis de ventas</span>
+        <span><i class="fa-solid fa-file-export"></i>Excel y PDF</span>
+      </div>
+      <div class="pie-marca">© <span class="anio">2026</span> Logística Antártica S.A.</div>
+    </aside>
+
+    <main class="acceso">
+      <section class="caja" id="caja">
+        <div class="caja-logo"><img src="img/logant.png" alt="" onerror="this.remove()"><b>Reportes Logant</b></div>
+        <div class="libro" id="libro">
+        <div class="pagina frente" id="hojaLogin">
+        <h2>Iniciar sesión</h2>
+        <p class="sub">Ingresá con tu cuenta de Microsoft o con tu usuario de la Plataforma de Reportes.</p>
+
+        <div id="loginOk" class="ok-msg" role="status" hidden>
+          <i class="fa-solid fa-circle-check" style="margin-top:2px"></i><span id="loginOkTexto"></span>
+        </div>
+        <div id="loginAlert" class="alerta" role="alert" hidden>
+          <i class="fa-solid fa-circle-exclamation" style="margin-top:2px"></i>
+          <span id="loginAlertTexto">Credenciales inválidas. Intentá nuevamente.</span>
+        </div>
+
+        <!-- Ingreso con Microsoft 365 -->
+        <a href="ms_rep_login.php" class="boton-ms" id="btnMs">
+          <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true">
+            <rect x="1" y="1" width="9" height="9" fill="#f25022"/><rect x="11" y="1" width="9" height="9" fill="#7fba00"/>
+            <rect x="1" y="11" width="9" height="9" fill="#00a4ef"/><rect x="11" y="11" width="9" height="9" fill="#ffb900"/>
+          </svg>
+          <span>Ingresar con Microsoft</span>
+        </a>
+        <div class="ms-hint">Con tu cuenta de Office 365 de la empresa</div>
+        <div class="separador">o con usuario y contraseña</div>
+
+        <form id="loginForm" novalidate method="POST" action="login_handler.php">
+          <input type="hidden" name="csrf_token" id="csrf_token" value="" />
+          <input type="hidden" name="volver" id="volver" value="" />
+
+          <div class="campo">
+            <label for="username">Usuario</label>
+            <div class="input">
+              <i class="fa-regular fa-user"></i>
+              <input type="text" id="username" name="username" autocomplete="username" required />
+            </div>
+            <div class="err">Ingresá tu usuario.</div>
+          </div>
+
+          <div class="campo">
+            <label for="password">Contraseña</label>
+            <div class="input">
+              <i class="fa-solid fa-lock"></i>
+              <input type="password" id="password" name="password" autocomplete="current-password" required />
+              <button type="button" class="ver" id="togglePass" aria-label="Mostrar u ocultar contraseña" tabindex="-1"><i class="fa-regular fa-eye"></i></button>
+            </div>
+            <div class="err">Ingresá tu contraseña.</div>
+          </div>
+
+          <div class="fila">
+            <label class="check"><input type="checkbox" value="1" id="remember" name="remember">Recordar usuario</label>
+            <span class="ayuda">¿Sin acceso? Pedilo a un administrador.</span>
+          </div>
+
+          <button id="submitBtn" class="boton" type="submit">
+            <span class="btn-text"><i class="fa-solid fa-arrow-right-to-bracket"></i>&nbsp;Ingresar</span>
+            <span class="btn-wait"><span class="spin" aria-hidden="true"></span>Verificando…</span>
+          </button>
+        </form>
+        </div>
+
+        <!-- Página de atrás: cambio de contraseña obligatorio en el primer ingreso -->
+        <div class="pagina dorso" id="hojaClave" aria-hidden="true">
+          <h2>Cambiá tu contraseña</h2>
+          <p class="sub" style="margin-bottom:18px">Es tu primer ingreso: elegí una contraseña nueva para seguir.</p>
+          <div class="quien"><span class="av" id="cambioIni">?</span><div><b id="cambioNombre"></b><span id="cambioUsuario"></span></div></div>
+
+          <div id="cambioAlert" class="alerta" role="alert" hidden>
+            <i class="fa-solid fa-circle-exclamation" style="margin-top:2px"></i><span id="cambioAlertTexto"></span>
+          </div>
+
+          <form id="claveForm" novalidate method="POST" action="cambiar_clave_handler.php">
+            <input type="hidden" name="csrf_token" class="csrf" value="" />
+            <div class="campo">
+              <label for="actual">Contraseña actual</label>
+              <div class="input"><i class="fa-solid fa-key"></i><input type="password" id="actual" name="actual" autocomplete="current-password" required />
+                <button type="button" class="ver" data-ver="actual" tabindex="-1" aria-label="Mostrar"><i class="fa-regular fa-eye"></i></button></div>
+              <div class="err">Ingresá la contraseña que te dieron.</div>
+            </div>
+            <div class="campo">
+              <label for="nueva">Contraseña nueva</label>
+              <div class="input"><i class="fa-solid fa-lock"></i><input type="password" id="nueva" name="nueva" autocomplete="new-password" required />
+                <button type="button" class="ver" data-ver="nueva" tabindex="-1" aria-label="Mostrar"><i class="fa-regular fa-eye"></i></button></div>
+              <div class="err">Ingresá la contraseña nueva.</div>
+            </div>
+            <div class="campo">
+              <label for="repetir">Repetí la contraseña nueva</label>
+              <div class="input"><i class="fa-solid fa-lock"></i><input type="password" id="repetir" name="repetir" autocomplete="new-password" required />
+                <button type="button" class="ver" data-ver="repetir" tabindex="-1" aria-label="Mostrar"><i class="fa-regular fa-eye"></i></button></div>
+              <div class="err" id="errRepetir">Las contraseñas no coinciden.</div>
+            </div>
+            <div class="nota-clave"><i class="fa-solid fa-circle-info" style="margin-top:2px"></i>Puede tener el largo que quieras; tiene que ser distinta de la actual.</div>
+            <button id="claveBtn" class="boton" type="submit">
+              <span class="btn-text"><i class="fa-solid fa-floppy-disk"></i>&nbsp;Guardar contraseña</span>
+              <span class="btn-wait"><span class="spin" aria-hidden="true"></span>Guardando…</span>
+            </button>
+          </form>
+          <form method="POST" action="cambiar_clave_handler.php">
+            <input type="hidden" name="csrf_token" class="csrf" value="" /><input type="hidden" name="accion" value="cancelar" />
+            <button type="submit" class="volver-link"><i class="fa-solid fa-arrow-left"></i>&nbsp;Volver al inicio de sesión</button>
+          </form>
+        </div>
+        </div>
+
+        <div class="seguro"><i class="fa-solid fa-shield-halved"></i>Acceso por usuario, con permisos por reporte y registro de cada consulta.</div>
+        <div class="pie-caja">© <span class="anio">2026</span> Logística Antártica S.A.</div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const user = document.getElementById('username');
+    const pass = document.getElementById('password');
+    const submitBtn = document.getElementById('submitBtn');
+    const caja = document.getElementById('caja');
+    const sacudir = () => { caja.classList.remove('shake'); void caja.offsetWidth; caja.classList.add('shake'); };
+
+    document.querySelectorAll('.anio').forEach(el => el.textContent = new Date().getFullYear());
+
+    // Mostrar / ocultar contraseña
+    const toggle = document.getElementById('togglePass');
+    toggle.addEventListener('click', () => {
+      const oculto = pass.type === 'password';
+      pass.type = oculto ? 'text' : 'password';
+      toggle.innerHTML = `<i class="fa-regular ${oculto ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+      pass.focus();
+    });
+
+    // Validación y envío
+    [user, pass].forEach(inp => inp.addEventListener('input', () => inp.closest('.campo').classList.remove('invalido')));
+    form.addEventListener('submit', function (e) {
+      let ok = true;
+      [user, pass].forEach(inp => {
+        const vacio = inp.value.trim() === '';
+        inp.closest('.campo').classList.toggle('invalido', vacio);
+        if (vacio) ok = false;
+      });
+      if (!ok) { e.preventDefault(); sacudir(); return; }
+      try {
+        if (document.getElementById('remember').checked) {
+          localStorage.setItem('rpt_remember_user', user.value.trim());
+          localStorage.setItem('rpt_remember_flag', '1');
+        } else {
+          localStorage.removeItem('rpt_remember_user');
+          localStorage.removeItem('rpt_remember_flag');
+        }
+      } catch (err) {}
+      submitBtn.disabled = true;
+      submitBtn.classList.add('esperando');
+    });
+
+    // Usuario recordado
+    try {
+      const guardado = localStorage.getItem('rpt_remember_user') || '';
+      if (guardado) user.value = guardado;
+      document.getElementById('remember').checked = localStorage.getItem('rpt_remember_flag') === '1';
+    } catch (err) {}
+
+    // Botón Microsoft: lleva el "volver" y muestra que está conectando
+    const btnMs = document.getElementById('btnMs');
+    const volverMs = new URLSearchParams(location.search).get('volver') || '';
+    if (volverMs) btnMs.href = 'ms_rep_login.php?volver=' + encodeURIComponent(volverMs);
+    btnMs.addEventListener('click', () => { btnMs.classList.add('esperando'); btnMs.querySelector('span').textContent = 'Conectando con Microsoft...'; });
+    window.addEventListener('pageshow', () => { btnMs.classList.remove('esperando'); btnMs.querySelector('span').textContent = 'Ingresar con Microsoft'; });
+
+    // El token CSRF, el error del último intento y el "volver" los da el
+    // servidor (login.html es estático): login_estado.php.
+    document.getElementById('volver').value = new URLSearchParams(location.search).get('volver') || '';
+    submitBtn.disabled = true;
+    fetch('login_estado.php', { credentials: 'same-origin', cache: 'no-store' })
+      .then(r => r.json())
+      .then(est => {
+        if (est.setup) { location.href = 'setup.php'; return; }
+        if (est.logueado) { location.href = 'index.php'; return; }
+        document.getElementById('csrf_token').value = est.csrf_token;
+        document.querySelectorAll('.csrf').forEach(el => el.value = est.csrf_token);
+        submitBtn.disabled = false;
+        if (est.usuario) user.value = est.usuario;
+        if (est.cambio) { mostrarCambio(est.cambio, est.cambio_error); return; }
+        if (est.mensaje) {
+          document.getElementById('loginOkTexto').textContent = est.mensaje;
+          document.getElementById('loginOk').hidden = false;
+          // Vuelve la hoja: del cambio de contraseña al login.
+          if (new URLSearchParams(location.search).get('listo')) volverAlLogin();
+          history.replaceState(null, '', 'login.html');
+          pass.value = ''; pass.focus();
+          return;
+        }
+        if (est.error) {
+          document.getElementById('loginAlertTexto').textContent = est.error;
+          document.getElementById('loginAlert').hidden = false;
+          sacudir();
+          pass.focus();
+        } else {
+          (user.value ? pass : user).focus();
+        }
+      })
+      .catch(err => {
+        console.error(err);
+        submitBtn.disabled = false;
+        Swal.fire({ icon: 'error', title: 'Sin conexión con el servidor', text: 'No se pudo preparar el inicio de sesión. Recargá la página.', confirmButtonColor: '#742472' });
+      });
+
+    /* ---------- Hoja de cambio de contraseña ---------- */
+    const libro = document.getElementById('libro');
+    const hojaLogin = document.getElementById('hojaLogin');
+    const hojaClave = document.getElementById('hojaClave');
+    function mostrarCambio(c, error) {
+      document.getElementById('cambioNombre').textContent = c.nombre;
+      document.getElementById('cambioUsuario').textContent = 'Usuario: ' + c.usuario;
+      document.getElementById('cambioIni').textContent = (c.nombre || c.usuario).trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+      hojaLogin.setAttribute('aria-hidden', 'true');
+      hojaClave.removeAttribute('aria-hidden');
+      if (error) {
+        // Volvió con error: la hoja ya está dada vuelta, sin animación.
+        libro.classList.add('sin-anim', 'vuelta');
+        document.getElementById('cambioAlertTexto').textContent = error;
+        document.getElementById('cambioAlert').hidden = false;
+        caja.classList.remove('shake'); void caja.offsetWidth; caja.classList.add('shake');
+        requestAnimationFrame(() => libro.classList.remove('sin-anim'));
+      } else {
+        libro.classList.add('girando');
+        setTimeout(() => libro.classList.add('vuelta'), 250);
+      }
+      setTimeout(() => document.getElementById('actual').focus(), error ? 50 : 1150);
+    }
+    function volverAlLogin() {
+      libro.classList.add('sin-anim', 'vuelta');
+      void hojaLogin.offsetWidth;
+      requestAnimationFrame(() => { libro.classList.remove('sin-anim'); requestAnimationFrame(() => libro.classList.remove('vuelta')); });
+      setTimeout(() => libro.classList.remove('girando'), 1100);
+    }
+    document.querySelectorAll('[data-ver]').forEach(b => b.addEventListener('click', () => {
+      const inp = document.getElementById(b.dataset.ver);
+      const oculto = inp.type === 'password';
+      inp.type = oculto ? 'text' : 'password';
+      b.innerHTML = `<i class="fa-regular ${oculto ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+      inp.focus();
+    }));
+    const claveForm = document.getElementById('claveForm');
+    ['actual', 'nueva', 'repetir'].forEach(id => document.getElementById(id).addEventListener('input', e => e.target.closest('.campo').classList.remove('invalido')));
+    claveForm.addEventListener('submit', e => {
+      let ok = true;
+      ['actual', 'nueva', 'repetir'].forEach(id => {
+        const inp = document.getElementById(id), vacio = inp.value === '';
+        inp.closest('.campo').classList.toggle('invalido', vacio);
+        if (vacio) ok = false;
+      });
+      const rep = document.getElementById('repetir');
+      document.getElementById('errRepetir').textContent = rep.value === '' ? 'Repetí la contraseña nueva.' : 'Las contraseñas no coinciden.';
+      if (rep.value !== '' && rep.value !== document.getElementById('nueva').value) { rep.closest('.campo').classList.add('invalido'); ok = false; }
+      if (!ok) { e.preventDefault(); caja.classList.remove('shake'); void caja.offsetWidth; caja.classList.add('shake'); return; }
+      const b = document.getElementById('claveBtn'); b.disabled = true; b.classList.add('esperando');
+    });
+  </script>
+</body>
+</html>

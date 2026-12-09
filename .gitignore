@@ -1,0 +1,19 @@
+# Backups/zips viejos del servidor — no versionar binarios de release
+*.zip
+
+# Cache de sesión de SAP (contiene cookie de sesión, no es código)
+sap_session_cache.json
+
+# Logs y archivos de debug sueltos
+*.log
+debug_*.txt
+debug_*.log
+
+# Config privada real con secretos — vive FUERA del webroot en el servidor
+# (private/reportes_config.php). Si alguna vez se copia acá adentro por error,
+# que no se suba nunca.
+reportes_config.php
+
+# Sistema operativo / editor
+.DS_Store
+Thumbs.db

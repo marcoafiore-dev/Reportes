@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#9b3d98">
+<title>Reportes Logant — Sin conexión</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;background:#f4f5f7;color:#101828;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.card{background:#fff;border:1px solid #e6e8ec;border-radius:20px;box-shadow:0 24px 72px rgba(16,24,40,.10);padding:40px 36px;max-width:420px;width:100%;text-align:center}
+.card img{width:72px;height:72px;border-radius:16px;margin-bottom:20px}
+h1{font-size:20px;font-weight:700;margin-bottom:8px}
+p{font-size:14px;color:#8a94a3;line-height:1.5;margin-bottom:24px}
+button{background:#9b3d98;color:#fff;border:none;border-radius:10px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+button:hover{background:#7e2f7b}
+</style>
+</head>
+<body>
+<div class="card">
+  <img src="img/reportes/icon-192.png" alt="Reportes Logant">
+  <h1>Sin conexión</h1>
+  <p>Reportes necesita conexión para consultar los datos de SAP Business One. Revisá la red e intentá de nuevo.</p>
+  <button onclick="location.reload()">Reintentar</button>
+</div>
+<script>window.addEventListener('online',function(){location.reload();});</script>
+</body>
+</html>
